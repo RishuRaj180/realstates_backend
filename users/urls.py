@@ -1,7 +1,8 @@
 from django.urls import path
-from . import views
+from .views import register, login, get_properties
 
 urlpatterns = [
-    path("register/", views.register),
-    path("login/", views.login),
+    path("register/", register),
+    path("login/", login),
+    path("properties/", get_properties),
 ]
