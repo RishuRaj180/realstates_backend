@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.contrib.auth.models import User
 
 class Property(models.Model):
     PROPERTY_TYPES = [
@@ -33,3 +33,31 @@ class Property(models.Model):
 
     def __str__(self):
         return self.title
+
+class Visitor(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    login_time = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.login_time}"
+    
+class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+
+    mobile = models.CharField(max_length=10)
+    email = models.EmailField(unique=True)
+    state = models.CharField(max_length=100)
+    city = models.CharField(max_length=100)
+
+    GENDER_CHOICES = [
+        ("Male", "Male"),
+        ("Female", "Female"),
+    ]
+
+    gender = models.CharField(
+        max_length=10,
+        choices=GENDER_CHOICES
+    )
+
+    def __str__(self):
+        return self.user.username
