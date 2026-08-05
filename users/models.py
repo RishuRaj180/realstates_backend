@@ -61,3 +61,35 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return self.user.username
+    
+class PropertyVisit(models.Model):
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    property = models.ForeignKey(
+        Property,
+        on_delete=models.CASCADE
+    )
+
+    full_name = models.CharField(max_length=100)
+
+    mobile = models.CharField(max_length=10)
+
+    visit_date = models.DateField()
+
+    visit_time = models.TimeField()
+
+    message = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    booked_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.full_name} - {self.property.title}"

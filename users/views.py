@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from .models import Property, Visitor, UserProfile
+from .models import Property, Visitor, UserProfile, PropertyVisit
 
 
 # ---------------- REGISTER ----------------
@@ -316,4 +316,124 @@ def change_password(request):
         return Response({
             "success": False,
             "message": "User Not Found!"
+        })
+        
+# ---------------- BOOK PROPERTY VISIT ----------------
+
+@api_view(["POST"])
+def book_visit(request):
+
+    username = request.data.get("username")
+    property_id = request.data.get("property_id")
+    full_name = request.data.get("full_name")
+    mobile = request.data.get("mobile")
+    visit_date = request.data.get("visit_date")
+    visit_time = request.data.get("visit_time")
+    message = request.data.get("message")
+
+    try:
+
+        user = User.objects.get(username=username)
+        property = Property.objects.get(id=property_id)
+
+        # Prevent duplicate booking
+        if PropertyVisit.objects.filter(
+            user=user,
+            property=property
+        ).exists():
+
+            return Response({
+                "success": False,
+                "message": "You have already booked a visit for this property!"
+            })
+
+        PropertyVisit.objects.create(
+            user=user,
+            property=property,
+            full_name=full_name,
+            mobile=mobile,
+            visit_date=visit_date,
+            visit_time=visit_time,
+            message=message
+        )
+
+        return Response({
+            "success": True,
+            "message": "Visit Booked Successfully!"
+        })
+
+    except User.DoesNotExist:
+
+        return Response({
+            "success": False,
+            "message": "User Not Found!"
+        })
+
+    except Property.DoesNotExist:
+
+        return Response({
+            "success": False,
+            "message": "Property Not Found!"
+        })
+        
+@api_view(["POST"])
+def my_bookings(request):
+
+    username = request.data.get("username")
+
+    try:
+
+        user = User.objects.get(username=username)
+
+        bookings = PropertyVisit.objects.filter(user=user)
+
+        data = []
+
+        for booking in bookings:
+
+            data.append({
+                "id": booking.id,
+                "property_title": booking.property.title,
+                "property_image": booking.property.image,
+                "location": booking.property.location,
+                "price": booking.property.price,
+                "visit_date": booking.visit_date,
+                "visit_time": booking.visit_time,
+                "message": booking.message,
+                "booked_at": booking.booked_at,
+            })
+
+        return Response({
+            "success": True,
+            "bookings": data
+        })
+
+    except User.DoesNotExist:
+
+        return Response({
+            "success": False,
+            "message": "User Not Found!"
+        })
+        
+@api_view(["POST"])
+def cancel_booking(request):
+
+    booking_id = request.data.get("booking_id")
+
+    try:
+
+        booking = PropertyVisit.objects.get(id=booking_id)
+
+        booking.delete()
+
+        return Response({
+            "success": True,
+            "message": "Booking cancelled successfully!"
+        })
+
+    except PropertyVisit.DoesNotExist:
+
+        return Response({
+            "success": False,
+            "message": "Booking not found!"
         })
